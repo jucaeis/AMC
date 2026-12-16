@@ -1,0 +1,56 @@
+---
+title: Introduction to AMC
+description: How Agentic Memory Cortex connects evidence across domains and selects context for each question.
+---
+
+import { Card, CardGrid, Icon } from '@astrojs/starlight/components'
+
+**Working draft for review.**
+
+## Can an agent keep finding the right evidence?
+
+![A puzzled robot holds two different books at a fork in a vast library filled with books, folios, and archive boxes.](../../../assets/amc/library-search.webp)
+
+Try asking an agent the same question a month apart. In the meantime, someone replaces an agreement, leaves the old version in the folder and files the decisive note somewhere else. The agent gives you an answer anyway. *Which version did it read? And did it find the note?*
+
+That’s the problem I’m working on with **Agentic Memory Cortex (AMC)**. I want my own agents to get better at finding and using evidence, and I want to get better at designing the systems they rely on. AMC connects records and concepts across domains and links them back to the documents that support those connections. When an agent has a question, it can use that network to work out what to read.
+
+## The evidence is scattered across words, context and relationships
+
+Suppose you ask, *can this supplier ship tomorrow?* The purchase order has the shipment date. A quality report says the batch is “pending release”. Another document says who can lift the hold. Each record tells you something, and the crucial step is working out whether they refer to the same batch and which condition still applies. A search for the supplier’s name might never reach the other two records.
+
+<CardGrid>
+  <Card title="Semantic ingestion" icon="add-document">
+    As documents come in, AMC indexes their passages for search. Where the evidence supports it, it also records what those passages refer to and how the records relate. A batch number, a hold status, and the link between a report and an order can each lead back to a source passage.
+  </Card>
+  <Card title="Semantic retrieval" icon="magnifier">
+    When a question comes in, AMC can look for relevant passages by meaning, resolve identifiers and aliases, and follow available relationships across domains. The agent receives evidence it can check and cite.
+  </Card>
+</CardGrid>
+
+**Why do both?** Ingestion gives the agent connections it can reuse instead of piecing together the same documents every time. Retrieval works out which connections matter *for this question*. If you ask when the order is due, the purchase order may be enough. If you ask whether the supplier can ship, you also need the evidence about the hold. If you can find the hold but no record of its release, you know exactly what to check next.
+
+## Who needs to see what?
+
+![One reader consults a catalogue, a reviewer opens a source binder behind a staff gate, and another visitor stops at a locked book cabinet.](../../../assets/amc/access-boundaries.webp)
+
+Imagine a campaign coordinator and a rights reviewer asking whether a placement can run. The coordinator may need to know which placements are blocked. The reviewer may also be entitled to inspect the signed licence and trace the recording chain. Same question, different access.
+
+- **Who’s asking?** Apply their permissions before the agent sees the records, links or passages. Even the title of a restricted document can give something away.
+- **What do they need to answer?** “Which bookings use this recording?” calls for the affected bookings and their recording paths. Add “Can they run in the UK on launch day?” and you also need the licence, the territory and the date.
+- **Where does the evidence lead?** Follow the relationships that matter. Retained audio might take the agent from a booking through several recordings to a licence. A listening reference can send it down the wrong path if it treats every mention of the recording as evidence of reuse.
+
+The agent should check what each source actually establishes and follow the relevant paths it’s allowed to see. If the evidence stops short, *say where*. That gives the reader a more precise answer than a confident guess.
+
+## What would earn an enterprise level of trust?
+
+What would you ask the system to show before trusting it with a real decision? Here’s how I’d start.
+
+| What to watch | How to test it | Why |
+| --- | --- | --- |
+| <span style="display: inline-grid; place-items: center; width: 1.65em; height: 1.65em; background-color: #DBEAFE; border-radius: 0.3em; margin-inline-end: 0.25em; vertical-align: middle"><Icon name="padlock" size="1.2em" color="#1556A1" /></span> **Security** | Run the same query under two access scopes. Check returned records, relationships, passages and the final answer for disclosures outside each scope. | A relationship or document title can expose information even when the source text is protected. |
+| <span style="display: inline-grid; place-items: center; width: 1.65em; height: 1.65em; background-color: #F3E8FF; border-radius: 0.3em; margin-inline-end: 0.25em; vertical-align: middle"><Icon name="list-format" size="1.2em" color="#7132A1" /></span> **Evaluation** | Use a fixed set of single-domain and cross-domain questions with expected evidence. Repeat the tests after adding similar records, superseded policies, and questions with insufficient evidence. | Repeatable tests show whether performance holds as the knowledge base changes. |
+| <span style="display: inline-grid; place-items: center; width: 1.65em; height: 1.65em; background-color: #FFEDD5; border-radius: 0.3em; margin-inline-end: 0.25em; vertical-align: middle"><Icon name="analytics" size="1.2em" color="#995000" /></span> **Performance and scalability** | Measure retrieval latency, total model input, and end-to-end time at several corpus sizes and across more domains. | Retrieving focused evidence should reduce the work needed to reach a supported answer as the corpus grows. |
+| <span style="display: inline-grid; place-items: center; width: 1.65em; height: 1.65em; background-color: #D1FAE5; border-radius: 0.3em; margin-inline-end: 0.25em; vertical-align: middle"><Icon name="approve-check-circle" size="1.2em" color="#067048" /></span> **Accuracy and completeness** | Score whether the sources support each material claim and whether the answer includes the full expected set of decisions, conditions, or exceptions. | Each item in a list can be correct while the list still omits an affected case. |
+
+For a concrete example, [The Musicalio Affair](../the-musicalio-affair/) starts with a bit of archive percussion and the surprisingly awkward question of which bookings it can derail.
