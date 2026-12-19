@@ -9,11 +9,11 @@ description: "The unrestricted Sol baseline on the 155-document Musicalio exhaus
 
 What happens when the business facts are in the documents, but you have to figure out how the records fit together? This Musicalio run used the **155-document exhaustive-set fixture 004**. Evidence was spread across booking records, audio conform receipts, ingest logs, work registrations, rights schedules and gateway events. Some identifiers were reused or duplicated. Several explicit links were missing.
 
-GPT-6.2 Sol Medium answered ten questions in fresh sessions with read-only access to the Markdown. It could search, read or run local scripts without a tool-call or passage cap. AMC was unavailable to the answering agent. Seven questions kept their original wording and rubric. Three were redesigned to test exhaustive set reconstruction. The same source material is the input for a future paired AMC comparison.
+GPT-6.2 Sol Medium answered ten questions in fresh sessions with read-only access to the Markdown. It could search, read or run local scripts without a tool-call or passage cap. AMC was unavailable during this baseline. Seven questions kept their original wording and rubric. Three were redesigned to test exhaustive set reconstruction. A follow-up gave Sol access to AMC's existing indexed evidence alongside the imperfect Markdown.
 
 ## Results
 
-**Sol scored 43/47 (91.5%) with AMC disabled.** It earned **29/29** on the seven unchanged questions, with **29/29 citation support**, and **14/18 (77.8%)** on the three exhaustive questions. It found all 14 confirmed matches with zero false inclusions. The four unresolved cases stayed in the denominator and earned zero points.
+**Sol scored 43/47 (91.5%) with AMC disabled.** It earned **29/29** on the seven unchanged questions, with **29/29 citation support**, and **14/18 (77.8%)** on the three exhaustive questions. It recovered 14 confirmed matches with zero false inclusions. The four unresolved cases stayed in the denominator and earned zero points.
 
 | Redesigned question | Score | How Sol recovered the confirmed matches |
 | --- | ---: | --- |
@@ -22,6 +22,24 @@ GPT-6.2 Sol Medium answered ten questions in fresh sessions with read-only acces
 | MU-05 · German paid placements in the Linden batch | 5/6 | Reconstructed the gateway state at the cutoff from acceptance and withdrawal events. It found two cleared placements, one documented block and two placements with unverified rights. |
 
 Three archive-audio bookings lacked enough evidence to determine membership, and one gateway receipt could not be matched to a booking. The two unverified rights decisions in MU-05 were for placements whose **batch membership was confirmed**.
+
+## Restoring accuracy with AMC
+
+Would the existing memory graph help Sol recover a business relationship that had disappeared from the local documents? With AMC available, Sol raised its original score to **44/47 (93.6%)** and recovered all **15 confirmed matches** across the three exhaustive questions, with zero false inclusions.
+
+| Question group | Sol alone | Sol with AMC |
+| --- | ---: | ---: |
+| UK archive-audio reuse | 7/10 | **8/10** |
+| German publishing dependency | 2/2 | 2/2 |
+| Linden batch | 5/6 | 5/6 |
+| Seven unchanged questions | 29/29 | 29/29 |
+| **Total (original scoring)** | **43/47** | **44/47** |
+
+The additional booking was **Tin Horizon Archive 09 (ED-414)**. AMC surfaced an explicit relationship in the indexed delivery record that was missing from Sol's imperfect local documents. Sol followed the retained-audio chain RD-414 → RD-407 → RD-103 → RD-101 → RD-110 and correctly established that the expired UK master grant blocked the placement.
+
+The original scoring also counted unresolved cases in the denominator. AMC restored **100% confirmed-match recall (15/15)**, without adding an incorrect match. A follow-up accuracy check on the canonical evidence recovered the same 15 matches, correctly excluded ED-409 and ED-422, and listed the unmatched gateway receipt separately. Both Sol alone and Sol with AMC succeeded when given that complete source set.
+
+The experimental setup mixed canonical indexed evidence with imperfect local documents and later revealed duplicated indexed sources and unnecessary tool calls. Those conditions limit what we can conclude about retrieval efficiency. The accuracy result shows that an agent with access to AMC can recover business evidence missing from its immediate document collection.
 
 ## Observed resource use
 
@@ -43,7 +61,7 @@ Times are elapsed per session. The suite ran up to four sessions in parallel, so
 
 The median session took **39.85 seconds**. The three redesigned questions consumed **973,190 input tokens**, or **60.9%** of the suite total. The archive-audio question alone took **119.81 seconds** and **515,077 input tokens**, of which **75,013** were uncached.
 
-Sol could reconstruct the business relationships from the source documents. Its scores and resource use provide the direct-search baseline for a paired run on the same fixture. A comparison against earlier runs using different questions or source records cannot isolate the effect of AMC.
+Sol reconstructed most of the business relationships from the imperfect source documents. These resource figures describe the original direct-search baseline. A like-for-like efficiency comparison requires a shared evidence snapshot and a verified retrieval configuration.
 
 ## Questions
 
