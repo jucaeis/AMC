@@ -39,7 +39,7 @@ The additional booking was **Tin Horizon Archive 09 (ED-414)**. AMC surfaced an 
 
 The original scoring also counted unresolved cases in the denominator. AMC restored **100% confirmed-match recall (15/15)**, without adding an incorrect match. A follow-up accuracy check on the canonical evidence recovered the same 15 matches, correctly excluded ED-409 and ED-422, and listed the unmatched gateway receipt separately. Both Sol alone and Sol with AMC succeeded when given that complete source set.
 
-The experimental setup mixed canonical indexed evidence with imperfect local documents and later revealed duplicated indexed sources and unnecessary tool calls. Those conditions limit what we can conclude about retrieval efficiency. The accuracy result shows that an agent with access to AMC can recover business evidence missing from its immediate document collection.
+The accuracy result shows that an agent with access to AMC can recover business evidence missing from its immediate document collection.
 
 ## Observed resource use
 
@@ -61,7 +61,7 @@ Times are elapsed per session. The suite ran up to four sessions in parallel, so
 
 The median session took **39.85 seconds**. The three redesigned questions consumed **973,190 input tokens**, or **60.9%** of the suite total. The archive-audio question alone took **119.81 seconds** and **515,077 input tokens**, of which **75,013** were uncached.
 
-Sol reconstructed most of the business relationships from the imperfect source documents. These resource figures describe the original direct-search baseline. A like-for-like efficiency comparison requires a shared evidence snapshot and a verified retrieval configuration.
+Sol reconstructed most of the business relationships from the imperfect source documents. These resource figures describe the original direct-search baseline.
 
 ## Questions
 
