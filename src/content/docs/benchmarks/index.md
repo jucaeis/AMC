@@ -26,9 +26,9 @@ The first eight runs use the same ten questions on 50 documents. Runs 009 and 01
 | [007 · Local Qwen 27B with the original AMC interface](./007-qwen-27b-live-amc/) | Initial AMC comparison | 50 | 18/50 | 12/50 |
 | [008 · Local Qwen 27B with tighter AMC schemas](./008-qwen-27b-amc-tightened/) | AMC configuration used in the article | 50 | 41/50 | 31/50 |
 | [009 · Sol on the expanded near-match catalogue](./009-sol-unrestricted-near-match/) | Direct Markdown on the larger fixture | 155 | 30/30 | 30/30 |
-| [010 · Sol without AMC on scattered business evidence](./010-sol-unrestricted-scattered-evidence/) | Exhaustive-set fixture with implicit links and reused identifiers | 155 | **43/47 (91.5%)** | 29/29 on seven unchanged questions |
+| [010 · Sol on scattered business evidence, with AMC follow-up](./010-sol-unrestricted-scattered-evidence/) | Exhaustive-set fixture with implicit links and reused identifiers | 155 | **43/47 → 44/47** with AMC | 29/29 on seven unchanged questions |
 
-Run 010 earned **29/29** on the seven unchanged questions and **14/18 (77.8%)** on the three exhaustive questions, with all 14 confirmed matches found and zero false inclusions. The four unresolved cases earned zero points and stayed in the denominator. [Questions and set results](./010-sol-unrestricted-scattered-evidence/#questions)
+Run 010 earned **29/29** on the seven unchanged questions and **14/18 (77.8%)** on the three exhaustive questions without AMC. The four unresolved cases earned zero points and stayed in the denominator. With access to AMC's existing indexed evidence, Sol recovered the missing confirmed match and achieved **15/15 confirmed matches**, with zero false inclusions. [Accuracy follow-up](./010-sol-unrestricted-scattered-evidence/#restoring-accuracy-with-amc)
 
 ## How the tests were scored
 
