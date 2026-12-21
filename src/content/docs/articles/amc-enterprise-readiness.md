@@ -18,6 +18,8 @@ I tend to picture enterprise security as an onion. At the core sits the knowledg
 
 I see the domain-based security of AMC's graph as **an additional layer of that onion**. A user may have access to the procurement domain, while their question about a supplier leads the agent into finance or legal. As the agent traverses the graph, we need to check the permissions associated with the knowledge in each domain it crosses, including the relationships that connect them. The source-system access policies still apply throughout.
 
+![A library robot examines nested protective shells surrounding a book, with a librarian holding a key.](../../../assets/amc/enterprise-security-onion.webp)
+
 One of the aspects I find most interesting about a knowledge graph is that a relationship can be a piece of information in itself. Imagine that two employees have access to the same supplier record, but only one of them is entitled to see a particular contract. What happens if the graph connects the supplier to a confidential acquisition project through that contract?
 
 We already have some of the foundations in AMC. A trusted gateway can determine which collections an agent can access, and the retriever verifies where a source is located. In an enterprise, I would like to take this much further, using the actual identity of the user (or service) consuming the information and the access policies of the systems we integrate with.
@@ -41,6 +43,8 @@ Let's say that we are connecting two systems that use different identifiers for 
 
 I think the ownership of knowledge is going to be a very important part of the architecture. We need to know where a piece of information comes from, what business domain it belongs to, who is responsible for it and what we are allowed to use it for.
 
+![Three archivists reconcile catalogue cards from different collections into a shared authoritative record.](../../../assets/amc/enterprise-governance.webp)
+
 Each domain should be able to manage its own ontology, including the meaning of its entities and the relationships between them. The interesting work happens at the points where those domains meet. An organization needs a way to agree on common identifiers and definitions, resolve discrepancies and manage changes to those definitions over time.
 
 There is a lifecycle to think about as well. When an agreement gets superseded, a supplier identity is corrected or a source record is removed, the corresponding knowledge and its relationships need to be updated. We should be able to trace those changes back to the source and find out which version an agent used when it answered a particular question.
@@ -54,6 +58,8 @@ Once several agents start relying on the same knowledge, a mistake in the way we
 As an engineer, I want to be able to open the hood and understand what happened when something goes wrong.
 
 Imagine that an agent tells us the supplier is cleared to ship, when we know the batch is actually on hold. Was the quality report ever ingested? Did we associate it with the right batch? Did retrieval find it? Did the agent receive the evidence and misunderstand it? Those are four rather different problems.
+
+![An archivist and a library robot trace the path between source records and a final response, inspecting an intermediate step with a magnifying glass.](../../../assets/amc/enterprise-observability.webp)
 
 I would like AMC to give us an end-to-end view of what happened to the information. The ingestion history, the version of the source and its graph representation, the identity and permissions of the consumer, the retrieval operations and the evidence the agent actually received should all be traceable. Ideally, I could follow a single request through the different services involved.
 
@@ -108,6 +114,8 @@ The information that agents can see is going to change continually. If we handle
 ## Adoption
 
 We can build a beautiful graph and a very sophisticated retrieval mechanism. The next challenge is getting an organization to use it.
+
+![Library robots help different teams access knowledge from the same archive.](../../../assets/amc/enterprise-adoption.webp)
 
 I would probably start with a handful of real business processes where people regularly spend time pulling together information from different domains. We need to see how the same knowledge can be made available through the agentic platforms and applications they already use, with references to the source records that they have permission to access.
 
