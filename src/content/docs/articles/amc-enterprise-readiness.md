@@ -14,6 +14,10 @@ This is where things get particularly interesting from an architectural perspect
 
 ## Security
 
+I tend to picture enterprise security as an onion. At the core sits the knowledge itself. Every time we want to obtain a piece of that knowledge, we need to cross all the layers surrounding it. There is the identity of the person asking, the permissions of the agent acting on their behalf and the access policies of the systems where the information originates. Each layer needs to authorize the request before we can get to the core.
+
+I see the domain-based security of AMC's graph as **an additional layer of that onion**. A user may have access to the procurement domain, while their question about a supplier leads the agent into finance or legal. As the agent traverses the graph, we need to check the permissions associated with the knowledge in each domain it crosses, including the relationships that connect them. The source-system access policies still apply throughout.
+
 One of the aspects I find most interesting about a knowledge graph is that a relationship can be a piece of information in itself. Imagine that two employees have access to the same supplier record, but only one of them is entitled to see a particular contract. What happens if the graph connects the supplier to a confidential acquisition project through that contract?
 
 We already have some of the foundations in AMC. A trusted gateway can determine which collections an agent can access, and the retriever verifies where a source is located. In an enterprise, I would like to take this much further, using the actual identity of the user (or service) consuming the information and the access policies of the systems we integrate with.
@@ -29,7 +33,7 @@ We also need to protect the ingestion process itself. The instructions that gove
 
 **Why should we care about this?**
 
-The whole point of AMC is to make connections across domains. As soon as we do that, the security boundaries of those domains become interconnected too. A perfectly legitimate question could reveal something that the user would never have been able to find in any of their individual systems.
+The whole point of AMC is to make connections across domains. This extra layer gives us greater control over how that knowledge is connected and consumed. A perfectly legitimate question could otherwise reveal something that the user would never have been able to find in any of their individual systems.
 
 ## Governance
 
