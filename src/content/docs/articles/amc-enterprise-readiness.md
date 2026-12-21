@@ -4,8 +4,6 @@ description: Seven areas Agentic Memory Cortex must address before enterprise te
 draft: false
 ---
 
-**Working draft for review.**
-
 In [Introduction to AMC](../introducing-agentic-memory-cortex/), I described how an agent could use a network of evidence to find answers that would otherwise require someone to connect records across several systems. The [Musicalio experiments](../the-musicalio-affair/) put parts of that idea to the test.
 
 Now imagine that the same service is used by thousands of people across an organization. An agent is asked whether a supplier can ship tomorrow. The purchase order is in the ERP, the batch is on hold in the quality system, the contract is in a document repository, and the person who can release the hold is on another team. The answer needs evidence from all four domains. The organization also needs to know who is asking, who can see that evidence, whether it is current, and who will act on the answer.
