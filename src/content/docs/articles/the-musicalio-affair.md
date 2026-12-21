@@ -3,8 +3,6 @@ title: The Musicalio Affair
 description: A music-rights clearance case study comparing direct search with Agentic Memory Cortex.
 ---
 
-**Working draft for review.**
-
 ## Which placements used the original sound?
 
 ![An original tape reel and its waveform are connected to three campaign edits beside a licence folder marked expired.](../../../assets/amc/archive-percussion.webp)
