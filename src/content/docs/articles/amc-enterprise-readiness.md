@@ -4,84 +4,119 @@ description: Seven areas Agentic Memory Cortex must address before enterprise te
 draft: false
 ---
 
-In [Introduction to AMC](../introducing-agentic-memory-cortex/), I described how an agent could use a network of evidence to find answers that would otherwise require someone to connect records across several systems. The [Musicalio experiments](../the-musicalio-affair/) put parts of that idea to the test.
+When I started working on AMC, I wanted to see how far I could take the idea of a shared memory for my own agents. The [Introduction to AMC](../introducing-agentic-memory-cortex/) explains the architecture, and the [Musicalio experiments](../the-musicalio-affair/) have given me the opportunity to try some of those ideas out.
 
-Now imagine that the same service is used by thousands of people across an organization. An agent is asked whether a supplier can ship tomorrow. The purchase order is in the ERP, the batch is on hold in the quality system, the contract is in a document repository, and the person who can release the hold is on another team. The answer needs evidence from all four domains. The organization also needs to know who is asking, who can see that evidence, whether it is current, and who will act on the answer.
+So, what if we took the same concept into a large enterprise?
 
-**How do we make the memory an enterprise can depend on?** There are seven areas I would work on before asking an organization to rely on AMC for an operational decision.
+Let's go back to the example of the supplier who is supposed to ship tomorrow. The information we need is probably spread across the ERP, the quality management system, the contracts repository and a few other sources. If AMC can connect those pieces of information, our agent has a much better chance of understanding the situation. Now imagine that we have thousands of users and agents asking questions about that information every day.
+
+This is where things get particularly interesting from an architectural perspective. I've identified seven areas that I think deserve quite a bit of attention.
 
 ## Security
 
-An agent's ability to connect information also creates new ways to disclose it. A graph relationship can reveal a confidential association. An entity name, an embedding, a search summary or a cached answer may reveal details from a restricted record. Protecting the original document is only part of the job.
+One of the aspects I find most interesting about a knowledge graph is that a relationship can be a piece of information in itself. Imagine that two employees have access to the same supplier record, but only one of them is entitled to see a particular contract. What happens if the graph connects the supplier to a confidential acquisition project through that contract?
 
-AMC already has a way to fix collection access at the trusted gateway and verify that a referenced source sits within an allowed filesystem boundary. An enterprise implementation needs a consistent authorization model across the platforms it connects to. I would carry the authenticated identity of the requesting user or service through the retrieval chain and apply policies to documents, passages, entities, relationships and derived outputs. Where sources have different permissions, the policy must govern the information inferred from combining them. Permission changes must also take effect in caches, indexes, and subsequent conversations.
+We already have some of the foundations in AMC. A trusted gateway can determine which collections an agent can access, and the retriever verifies where a source is located. In an enterprise, I would like to take this much further, using the actual identity of the user (or service) consuming the information and the access policies of the systems we integrate with.
 
-Ingestion introduces its own risks. An agent should treat a document's contents as evidence, with identity, permissions and ingestion configuration supplied by trusted infrastructure. A malicious document must never grant itself access or change how the agent operates.
+There are quite a few things to consider here.
 
-**The test I would want to see.** Ask the same multi-domain question with different authorized identities. Then revoke one entitlement and repeat it through the normal tool, a direct API request and a cached conversation. Inspect the retrieved evidence, the graph paths and the answer for disclosures outside the scope.
+- Access to documents, individual pieces of information and the relationships between them.
+- The permissions associated with an agent acting on behalf of a user.
+- The information that we can infer by combining sources with different access restrictions.
+- What happens to indexes, summaries and cached answers when somebody's access changes.
+
+We also need to protect the ingestion process itself. The instructions that govern it must come from trusted infrastructure. A document might contain instructions intended to manipulate an agent, and those instructions have to be treated as part of the source content.
+
+**Why should we care about this?**
+
+The whole point of AMC is to make connections across domains. As soon as we do that, the security boundaries of those domains become interconnected too. A perfectly legitimate question could reveal something that the user would never have been able to find in any of their individual systems.
 
 ## Governance
 
-Who is responsible for what the graph knows? Imagine that two systems disagree about the supplier's legal name, or the same batch number identifies different products in two factories. Resolving those identities affects every question that traverses them.
+Let's say that we are connecting two systems that use different identifiers for the same supplier. Who decides whether they represent the same company? And who tells us which record holds the authoritative information?
 
-AMC needs to give enterprises a way to establish data stewardship across domains. A maintained catalogue should record the owner, classification, system of record, permitted uses, effective dates, and ingestion status of each knowledge asset. Identity-resolution policies and ontologies need versioning, reviewed changes and clear responsibility for resolving exceptions. Domains should be able to define their own concepts while sharing governed identifiers and relationships where the business meaning really is the same.
+I think the ownership of knowledge is going to be a very important part of the architecture. We need to know where a piece of information comes from, what business domain it belongs to, who is responsible for it and what we are allowed to use it for.
 
-Governance also needs to cover the entire data lifecycle. If a record is amended, superseded, removed or subject to a retention policy, the derived graph should reflect that change. Corrections must reach every relevant representation, with lineage available for authorized review of the history.
+Each domain should be able to manage its own ontology, including the meaning of its entities and the relationships between them. The interesting work happens at the points where those domains meet. An organization needs a way to agree on common identifiers and definitions, resolve discrepancies and manage changes to those definitions over time.
 
-**The test I would want to see.** Change an approved supplier identity, supersede an agreement and remove a record in the source system. Verify that the appropriate knowledge assets and dependent relationships are updated, identify any unresolved records, and establish which version the agent used at a given time.
+There is a lifecycle to think about as well. When an agreement gets superseded, a supplier identity is corrected or a source record is removed, the corresponding knowledge and its relationships need to be updated. We should be able to trace those changes back to the source and find out which version an agent used when it answered a particular question.
+
+**Why should we care about this?**
+
+Once several agents start relying on the same knowledge, a mistake in the way we represent a business concept can have an impact in several processes. Good governance makes it possible to correct that mistake where it originates and gives each team responsibility for the knowledge it understands best.
 
 ## Observability
 
-If an agent gives a surprising answer, how would an operator work out what happened? The answer could come from an ingestion problem, an ambiguous identity, a search that missed a passage, a traversal that stopped early, or the agent's interpretation of the results.
+As an engineer, I want to be able to open the hood and understand what happened when something goes wrong.
 
-I would want an end-to-end trace that starts with source capture and ends with the user's answer. It should show the relevant source and graph versions, authorization scope, retrieval operations, returned evidence, coverage information and the final citations. Operational metrics should include index freshness, ingestion failures, search latency, the volume of context returned and model usage. When several agents use AMC concurrently, the operator should be able to correlate the request across those services.
+Imagine that an agent tells us the supplier is cleared to ship, when we know the batch is actually on hold. Was the quality report ever ingested? Did we associate it with the right batch? Did retrieval find it? Did the agent receive the evidence and misunderstand it? Those are four rather different problems.
 
-The traces themselves may contain sensitive information. Logging should minimize source content, preserve the identifiers needed for diagnosis and make deeper inspection subject to authorization. An operator investigating a slow query may only need timings and counts. A reviewer investigating a business decision may need its evidence.
+I would like AMC to give us an end-to-end view of what happened to the information. The ingestion history, the version of the source and its graph representation, the identity and permissions of the consumer, the retrieval operations and the evidence the agent actually received should all be traceable. Ideally, I could follow a single request through the different services involved.
 
-**The test I would want to see.** Introduce a known ingestion failure and a retrieval error, then ask a question affected by each. Can the operator identify where the failure occurred, which answers it may have affected, and whether recovery has restored the relevant evidence?
+Then there are the operational metrics. How up to date is the knowledge? How many ingestion jobs are failing? How long are the queries taking, and how much context are we giving the agents to process?
+
+Of course, the information captured in those traces needs its own access controls. Someone investigating a slow request may only need timings and request identifiers. A person investigating a particular business decision may need to see the source evidence.
+
+**Why should we care about this?**
+
+If I cannot identify the reason why an answer was wrong, it is very difficult to improve the system. At enterprise scale, we also need to know whether the same issue could have affected other agents or business decisions.
 
 ## Trust & Compliance
 
-An agent arrives at a decision and includes a citation. Would you approve the release on that basis? A reviewer needs to establish what the cited passage proves, who issued the record, which version governed the decision, and whether the agent found all the material conditions.
+In Musicalio, one of the things we were looking at was whether an agent could connect the right piece of recorded audio to the right agreement. An unsigned amendment might contain almost exactly the information we are looking for. The fact that we have found it and can cite it is only the beginning of the discussion.
 
-AMC's canonical source locators and verified passages provide a starting point. For enterprise trust, I would require provenance all the way back to an authoritative source, a way to distinguish observed facts from model-derived interpretations, and an explicit treatment of conflicting or incomplete evidence. A graph relationship that was inferred from a similar name should carry different evidence from one established by an executed agreement.
+I want to be able to follow a material claim through the graph, down to the supporting passage and, ultimately, back to the original authoritative source. I also want to know which version of that source was in effect at the time of the decision.
 
-The service should make material claims and their supporting passages available for review. A decision involving a regulated or high-impact process may also require an authorized reviewer to approve it before action. Retention and audit requirements, purpose restrictions and approval responsibilities must be defined with the relevant business, legal and compliance owners for each use case. The applicable controls need evidence that they operate in practice.
+There are different levels of certainty in a knowledge graph. A relationship extracted from an explicit business record has a different evidence basis from one inferred by a model. How do we represent that distinction? How do we deal with contradictory records? How will the agent recognize that it has found some of the necessary evidence but still has a gap?
 
-**The test I would want to see.** Give the agent a valid agreement, an unsigned amendment, an older version, and an unresolved dependency. A reviewer should be able to reproduce the supported decision from the cited evidence, understand what remains uncertain, and reconstruct the record used to authorize any subsequent action.
+We also need to think about how AMC fits into the compliance obligations of a particular organization. This means defining retention and permitted use of the information, audit requirements, and who is entitled to approve decisions with serious consequences. Those rules need to be developed with the people who own the relevant business processes and controls.
+
+**Why should we care about this?**
+
+If somebody is going to act on an agent's answer, they need to be able to understand and defend the decision. The provenance of the information, the authority of its sources and the completeness of the evidence all contribute to that trust.
 
 ## Performance
 
-The attraction of reusable semantic memory is that an agent can reach the business evidence with less work as the corpus grows. An enterprise workload brings a second challenge: thousands of ingestion updates and queries may be competing for the same resources at the same time.
+One of the main reasons I started looking at AMC was to reduce the amount of work an agent needs to do to find the right information. It is a fascinating problem when you start thinking about the amount of knowledge accumulated by an enterprise over the years.
 
-I would measure the whole journey, from the point where a source changes to the point where it is searchable, and from the initial question to the arrival of sufficient evidence and final answer. The cost of indexing, graph expansion, permission checks, evidence verification and model context all matters. A lookup for a single field and a request to find every affected supplier across regions have very different workloads.
+We have a cost associated with understanding and connecting the information during ingestion. There is another cost each time a consumer asks a question. If we can reuse the work we did during ingestion, there is a lot of potential to reduce the context the agents need to process and the time it takes them to reach an answer.
 
-The architecture needs bounded graph queries, selective evidence retrieval and deduplication. It also needs a way to prioritize index updates and distribute workloads while controlling the cost of queries. Each answer should contain enough evidence to support the decision and its scope. Our performance targets need to be established alongside the required factual accuracy and completeness.
+Of course, we have to measure it. I am interested in how quickly a change to a source becomes available to retrieval, how long it takes AMC to find sufficient evidence, and how long the agent takes to produce a useful answer. We also need to consider concurrency, the number of tokens consumed and the cost of operating the whole infrastructure.
 
-**The test I would want to see.** Replay a representative suite of lookups and multi-domain dependency queries as the corpus, active users and ingestion load increase. Track response-time percentiles, freshness, throughput, token consumption and cost per supported decision.
+A question about the name of a supplier is quite different from a question about every supplier affected by an incident somewhere in the supply chain. The architecture needs to handle different workloads, control the amount of graph traversal and return the relevant evidence without asking the agent to process the same information over and over again.
+
+**Why should we care about this?**
+
+The benefits of AMC need to hold as more domains, sources and consumers are added. If the architecture can give us the same level of accuracy and completeness with less context, we may also be able to use smaller models for a wider range of business tasks.
 
 ## Robustness
 
-Enterprise information systems evolve continuously. A source connector may be temporarily unavailable, a document can be moved, an embedding model can change, and an ingestion run may fail after processing only part of a collection. What should an agent do when it has five of the six facts needed to answer?
+Things go wrong. A source platform becomes unavailable, a connector stops working, a new version of an embedding model is deployed, or an ingestion process fails halfway through. An enterprise knowledge system has to live with all of that.
 
-I would design AMC to detect and communicate the limits of its evidence. An empty result, an incomplete search and a source that is unavailable need distinct outcomes. Where verified evidence is available, the agent can use it and identify the specific gap. A decision that depends on unavailable evidence must remain conditional. Retrying a transient error should preserve consistent state and avoid duplicating records or relationships.
+I am particularly interested in how we deal with partial information. Suppose the agent has found five of the six facts it needs to answer. It should be able to explain what we know, what is missing and how that affects the answer. There is an important difference between a search returning no results and knowing that the source could not be reached.
 
-Operational resilience also means managing index and model versions, restoring knowledge and configuration from backups, and reconciling source changes after an outage. Enterprises should be able to upgrade ingestion or retrieval components incrementally and recover from a failed release. The ability to rebuild a derived graph from governed sources is especially important.
+From an operational point of view, we need ingestion that can be resumed or retried without creating duplicate records and relationships. We need consistent handling of source and index versions, and the ability to recover from a failed deployment. We should be able to restore the configuration and rebuild the graph from its governed sources when necessary.
 
-**The test I would want to see.** Interrupt a live ingestion run, change a source while it is being indexed, and make one downstream service unavailable. Exercise the same business questions during the disturbance and after recovery. Check that the system communicates coverage correctly, preserves access controls and reconciles to the intended source versions.
+**Why should we care about this?**
+
+The information that agents can see is going to change continually. If we handle those changes and failures well, they can continue to be useful while making the limits of their knowledge clear to the people relying on them.
 
 ## Adoption
 
-Finally, how does this become part of someone's working day? A quality reviewer probably has little interest in the internal structure of a knowledge graph. They care about whether they can find the release decision and inspect the document that supports it.
+We can build a beautiful graph and a very sophisticated retrieval mechanism. The next challenge is getting an organization to use it.
 
-I would start with a few real workflows where locating cross-domain evidence is a recurring cost, and where the outcome can be assessed. AMC should integrate with the enterprise agent interfaces and tools that people use already. The evidence should be available consistently through those interfaces, with source links that authorized users can open directly. Adding a domain needs a manageable path from connecting source systems and setting permissions to validating identities, relationships and test questions.
+I would probably start with a handful of real business processes where people regularly spend time pulling together information from different domains. We need to see how the same knowledge can be made available through the agentic platforms and applications they already use, with references to the source records that they have permission to access.
 
-The people who own the business process need to participate in that work. They can identify the meaningful exceptions, judge whether the evidence is sufficient, and report omissions or incorrect associations. That feedback should inform governed improvements to the graph and the evaluation suite.
+Onboarding a new domain should also become a repeatable process. How much effort will it take to connect its sources, configure its access policies, understand its concepts and validate the relationships with existing domains? We need the expertise of the people who run the business process to get that right. Their feedback on the answers can help us improve both the knowledge and the way we evaluate it.
 
-**The test I would want to see.** Pilot AMC with a team that regularly assembles evidence for a decision. Measure how often it helps them complete their work, how often they have to seek additional evidence, and whether another team can onboard a new domain without requiring a bespoke implementation for every question.
+**Why should we care about this?**
+
+Part of the value of a shared memory is the number of consumers that can make use of the same knowledge. If every new domain or agent requires an entirely separate solution, it becomes very difficult to realize that value across an enterprise.
 
 ## What would I work on first?
 
-These capabilities depend on one another. I would start with the policies that govern access and source authority, then make the evidence paths observable and testable. That foundation allows performance and robustness to be evaluated under the conditions of the actual business workflow. Adoption pilots can help determine which domains and decisions are worth supporting next.
+My inclination would be to start with the access model and the way we govern the knowledge, and make the entire retrieval path observable from the outset. Those decisions influence quite a few of the other areas.
 
-The enterprise question is whether AMC can consistently deliver the right evidence, to the right consumer, at the right time, and with a trail that someone can independently review. That's the direction I want to explore as the project evolves.
+I'd also like to bring actual business cases into the experimentation as early as possible. They would give us a much clearer idea of the performance we need, the failures we have to design for and the effort required to bring new domains into the memory.
+
+There is plenty to explore here. I'm looking forward to seeing how far we can take it.
